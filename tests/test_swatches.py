@@ -61,3 +61,25 @@ class TestSwatches(LoomCase):
         check = self.work("swatch-check", receipt="trace-1")
         self.assertEqual(check["empty_shed_picks"], [2])
         self.assertFalse(check["marginals_agree"])
+
+    def test_marginal_conserving_beat_error_is_rejected_and_waits_for_new_receipt(self):
+        # 卡为 [L,R,L,R] 掩码 [1,2,1,2]；把相邻的第 2(R)、3(L) 拍改成
+        # 第 2 拍 L+R 同提(3)、第 3 拍全不提(0)，左右总数与拍数仍守恒。
+        bad = self.swatch(receipt="trace-bad", masks=[1, 3, 0, 2])
+        self.assertEqual(bad["status"], "beat_mismatch")
+        self.assertTrue(bad["rejection"]["marginals_agree"])
+        self.assertEqual(bad["rejection"]["empty_shed_picks"], [3])
+        self.assertEqual(bad["rejection"]["wide_shed_picks"],
+                         [{"pick": 2, "shafts": ["L", "R"]}])
+        self.assertEqual(self.work("job", job="morning")["phase"], "waiting")
+        self.assertEqual(self.work("job", job="morning")["review"]["state"],
+                         "pending_verification")
+        self.restart()
+        self.assertEqual(self.work("swatch", receipt="trace-bad")["status"], "beat_mismatch")
+        good = self.swatch(receipt="trace-good")
+        self.assertEqual(good["status"], "accepted")
+        self.assertEqual(self.work("job", job="morning")["phase"], "complete")
+        beats = self.work("job-beats", job="morning")
+        self.assertEqual([row["actual_mask"] for row in beats["beats"]], [1, 2, 1, 2])
+        self.assertTrue(beats["all_beats_match"])
+        self.assertEqual(self.work("swatch", receipt="trace-bad")["status"], "beat_mismatch")

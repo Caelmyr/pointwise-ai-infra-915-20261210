@@ -76,3 +76,38 @@ def stopped_spans(trace):
         else:
             result.append({"first_pick": pick, "last_pick": pick})
     return result
+
+
+def _mask_phrase(slots, mask):
+    if mask is None:
+        return "缺拍"
+    if mask == 0:
+        return "全不提"
+    names = decode(slots, mask)
+    phrase = "、".join(names)
+    return phrase + ("同提" if len(names) > 1 else "")
+
+
+def rejection_note(slots, planned_masks, actual_masks, check):
+    """把逐拍掩码差异翻译成可读的中文拒收说明。"""
+    parts = []
+    for item in check["mismatched_picks"]:
+        pick = item["pick"]
+        planned = item["planned_mask"]
+        actual = item["actual_mask"]
+        clauses = []
+        if actual == 0:
+            clauses.append("实物空抬")
+        if actual is not None and actual.bit_count() > 1:
+            clauses.append("多片同提形成错误梭口")
+        if planned == 0:
+            clauses.append("卡面本应全不提")
+        tail = "，".join(clauses)
+        parts.append(f"第 {pick} 拍卡发 {_mask_phrase(slots, planned)}（掩码 {planned}），"
+                     f"实收 {_mask_phrase(slots, actual)}（掩码 {actual}）"
+                     + (f"：{tail}" if tail else ""))
+    if not check["pick_count_match"]:
+        parts.append("回件拍数与卡不一致")
+    if not check["shaft_totals_match"]:
+        parts.append("经片总提起次数不一致")
+    return "；".join(parts) + "。"

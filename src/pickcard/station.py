@@ -1,3 +1,4 @@
+from .autocard import service as autocard
 from .density import service as density
 from .dispatch import service as dispatch
 from .draftbook import service as draftbook
@@ -10,6 +11,7 @@ from .values import Invalid
 RECORDERS = {
     "draft-save": draftbook.save, "scan-add": tiles.register, "frame-install": levers.install,
     "punch-file": punch.file, "weave-issue": dispatch.start, "swatch-return": swatches.receive,
+    "auto-card": autocard.issue,
 }
 COUNTERS = {
     "draft": draftbook.view, "draft-index": draftbook.index, "draft-targets": draftbook.targets,
@@ -21,6 +23,7 @@ COUNTERS = {
     "punch-preview": punch.preview, "card": punch.view, "card-rows": punch.punched_rows,
     "card-dwell": punch.dwell, "card-index": punch.index,
     "job": dispatch.view, "job-card": dispatch.handoff, "job-queue": dispatch.queue, "card-jobs": dispatch.card_jobs,
+    "job-beats": swatches.beats,
     "swatch": swatches.lookup, "job-swatches": swatches.by_job, "swatch-grid": swatches.render_trace,
     "swatch-register": swatches.register_view,
     "draft-shaft-windows": draftbook.bounded_shafts, "draft-diff": draftbook.difference,
@@ -34,6 +37,7 @@ COUNTERS = {
     "crew-map": dispatch.crew_map, "draft-load-intervals": draftbook.load_intervals,
     "scan-disputes": tiles.dispute, "density-extremes": density.extremes, "frame-cycle": levers.repeat_cycle,
     "card-scan-review": punch.scan_review, "swatch-stops": swatches.stops,
+    "auto-plan": autocard.plan_view, "auto-card-view": autocard.view, "auto-cards": autocard.index,
 }
 
 

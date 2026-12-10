@@ -5,7 +5,7 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
-TABLES = "drafts", "tiles", "frames", "cards", "jobs", "swatches"
+TABLES = "drafts", "tiles", "frames", "cards", "jobs", "swatches", "autocards"
 
 
 def canonical(row):
